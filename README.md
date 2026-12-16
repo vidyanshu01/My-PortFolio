@@ -2,6 +2,14 @@
 
 A full-stack, production-structured personal portfolio built with **Next.js (TypeScript + Tailwind CSS)**, **FastAPI**, **PostgreSQL + pgvector**, **LangGraph**, and **Google Gemini**, featuring a grounded AI Recruiter Assistant (`Vidyanshu AI`), dedicated project architecture deep-dive pages, a printable resume view, and an SMTP-enabled contact pipeline.
 
+### Live Deployment Links
+
+- **Live Portfolio (Vercel):** https://frontend-two-wine-99.vercel.app/
+- **Printable Resume:** https://frontend-two-wine-99.vercel.app/resume
+- **Backend API Docs (Render Swagger UI):** https://my-portfolio-rr20.onrender.com/docs
+- **Backend Health Check:** https://my-portfolio-rr20.onrender.com/api/v1/health
+- **GitHub Repository:** https://github.com/vidyanshu01/My-PortFolio
+
 ---
 
 ## Table of Contents
