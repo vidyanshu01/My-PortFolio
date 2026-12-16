@@ -67,9 +67,9 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        """Return parsed CORS origins list."""
+        """Return parsed CORS origins list without trailing slashes."""
         return [
-            origin.strip()
+            origin.strip().rstrip("/")
             for origin in self.CORS_ORIGINS.split(",")
             if origin.strip()
         ]

@@ -7,6 +7,7 @@ from httpx import AsyncClient
 
 from app.core.config import Settings
 from app.core.security import is_honeypot_triggered, sanitize_text
+from app.database.connection import prepare_asyncpg_connection
 from app.database.repositories import ProjectRepository
 from app.database.seed import SEED_PROJECTS, seed_projects
 
@@ -22,9 +23,24 @@ def test_settings_normalizes_postgres_urls() -> None:
 
 
 def test_settings_parses_cors_origins() -> None:
-    """Comma-separated CORS_ORIGINS yields clean stripped list."""
-    s = Settings(CORS_ORIGINS=" https://example.com , http://localhost:3000 ")
+    """Comma-separated CORS_ORIGINS yields clean stripped list without trailing slashes."""
+    s = Settings(CORS_ORIGINS=" https://example.com/ , http://localhost:3000/ ")
     assert s.cors_origins_list == ["https://example.com", "http://localhost:3000"]
+
+
+def test_prepare_asyncpg_connection_strips_neon_ssl_params() -> None:
+    """Neon/Supabase sslmode & channel_binding params map to asyncpg connect_args."""
+    url, args = prepare_asyncpg_connection(
+        "postgresql+asyncpg://u:p@ep-test.neon.tech/neondb?sslmode=require&channel_binding=require"
+    )
+    assert url == "postgresql+asyncpg://u:p@ep-test.neon.tech/neondb"
+    assert args == {"ssl": "require"}
+
+    sb_url, sb_args = prepare_asyncpg_connection(
+        "postgresql+asyncpg://u:p@pooler.supabase.com:6543/postgres"
+    )
+    assert sb_url == "postgresql+asyncpg://u:p@pooler.supabase.com:6543/postgres"
+    assert sb_args == {"statement_cache_size": 0}
 
 
 def test_sanitize_text_strips_control_chars_and_escapes_html() -> None:
