@@ -101,6 +101,7 @@ async def get_chat_session_history(
                 role=m.role,
                 content=m.content,
                 sources=None,
+                diagram=getattr(m, "diagram", None),
                 created_at=m.created_at,
             )
             for m in chat_session.messages

@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ChatArchitectureDiagram } from "@/components/chat/ChatArchitectureDiagram";
 import { useChatDrawer } from "@/components/chat/ChatContext";
 import { AiSparkIcon } from "@/components/ui/SocialIcons";
 import { SUGGESTED_RECRUITER_QUESTIONS } from "@/data/portfolio";
@@ -16,6 +17,7 @@ import {
   checkBackendHealth,
   fetchChatSessionHistory,
   streamRecruiterChat,
+  type ChatArchitectureDiagram as ChatDiagramType,
 } from "@/lib/api";
 
 interface ChatMessageItem {
@@ -23,6 +25,7 @@ interface ChatMessageItem {
   role: "user" | "assistant";
   content: string;
   grounded?: boolean;
+  diagram?: ChatDiagramType | null;
   isStreaming?: boolean;
 }
 
@@ -82,6 +85,7 @@ export function RecruiterChatDrawer() {
                 id: m.id,
                 role: m.role,
                 content: m.content,
+                diagram: m.diagram ?? null,
               })),
             ]);
           } else {
@@ -161,13 +165,14 @@ export function RecruiterChatDrawer() {
             )
           );
         },
-        onDone: ({ grounded }) => {
+        onDone: ({ grounded, diagram }) => {
           setMessages((prev) =>
             prev.map((m) =>
               m.id === assistantMsgId
                 ? {
                     ...m,
                     grounded,
+                    diagram: diagram ?? null,
                     isStreaming: false,
                   }
                 : m
@@ -341,6 +346,10 @@ export function RecruiterChatDrawer() {
                           <span className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-sky-500 align-middle" />
                         ) : null}
                       </p>
+
+                      {msg.diagram ? (
+                        <ChatArchitectureDiagram diagram={msg.diagram} />
+                      ) : null}
                     </div>
                   </div>
                 ))}

@@ -15,6 +15,23 @@ class SourceCitation(BaseModel):
     similarity: float
 
 
+class DiagramNodeOut(BaseModel):
+    """Single node inside a chat architecture diagram."""
+
+    id: str
+    label: str = Field(..., min_length=1, max_length=60)
+    sublabel: str = Field(default="", max_length=80)
+
+
+class ArchitectureDiagramOut(BaseModel):
+    """Structured architecture diagram returned with technical explanations."""
+
+    title: str = Field(..., min_length=1, max_length=120)
+    summary: str = Field(default="", max_length=300)
+    designed_by_ai: bool = False
+    nodes: list[DiagramNodeOut] = Field(..., min_length=2, max_length=7)
+
+
 class ChatRequest(BaseModel):
     """Incoming recruiter chat message."""
 
@@ -32,6 +49,7 @@ class ChatMessageOut(BaseModel):
     role: Literal["user", "assistant"]
     content: str
     sources: list[SourceCitation] | None = None
+    diagram: ArchitectureDiagramOut | None = None
     created_at: datetime
 
 
@@ -42,6 +60,7 @@ class ChatResponse(BaseModel):
     answer: str
     grounded: bool
     sources: list[SourceCitation] = Field(default_factory=list)
+    diagram: ArchitectureDiagramOut | None = None
 
 
 class ChatSessionHistoryResponse(BaseModel):

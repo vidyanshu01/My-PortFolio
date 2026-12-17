@@ -118,6 +118,7 @@ class ChatRepository:
         role: str,
         content: str,
         sources: list[dict] | None = None,
+        diagram: dict | None = None,
     ) -> ChatMessage:
         """Append a message to a chat session."""
         msg = ChatMessage(
@@ -125,6 +126,7 @@ class ChatRepository:
             role=role,
             content=content,
             sources=sources,
+            diagram=diagram,
         )
         self.session.add(msg)
         await self.session.commit()

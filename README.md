@@ -120,7 +120,11 @@ flowchart TD
     Gate -->|No| Refusal["Safe Fallback Refusal (No Hallucination)"]
 
     Prompt --> LLM["Gemini 3.5 Flash Lite (JSON or SSE Stream)"]
-    LLM --> SaveDB["Save Turn + Sources in chat_messages"]
+    LLM --> Diag{"Architecture / Diagram Question?"}
+    Diag -->|Verified Project| VDiag["Attach Verified Project Diagram"]
+    Diag -->|Custom / Unlisted| ADiag["AI Designs 3-6 Node Diagram JSON"]
+    Diag -->|No| NoDiag["Text Answer Only"]
+    VDiag & ADiag & NoDiag --> SaveDB["Save Turn + Diagram + Sources in chat_messages"]
     Refusal --> SaveDB
     SaveDB --> PrivateLog["Write Private Log: logs/rag_retrieval.jsonl"]
     SaveDB --> PublicOut["Public Response to Browser (sources stripped)"]
@@ -207,6 +211,7 @@ PortFolio/
 │       │   └── resume/page.tsx         # Printable ATS-friendly resume view
 │       ├── components/
 │       │   ├── chat/
+│       │   │   ├── ChatArchitectureDiagram.tsx # Visual flow diagram rendered inside chat bubbles
 │       │   │   ├── ChatContext.tsx     # Shared state to open Vidyanshu AI from anywhere
 │       │   │   └── RecruiterChatDrawer.tsx # SSE streaming chat drawer with session persistence
 │       │   ├── layout/
@@ -253,7 +258,8 @@ PortFolio/
     ├── alembic/
     │   ├── env.py                      # Sync migration runner bound to Settings.sync_database_url
     │   └── versions/
-    │       └── 0001_initial_schema.py  # Creates pgvector extension, 6 tables & HNSW vector index
+    │       ├── 0001_initial_schema.py  # Creates pgvector extension, 6 tables & HNSW vector index
+    │       └── 0002_add_chat_diagram.py# Adds nullable diagram JSONB column to chat_messages
     ├── logs/
     │   └── rag_retrieval.jsonl         # Private owner-only RAG retrieval audit log (gitignored)
     ├── tests/
@@ -263,6 +269,7 @@ PortFolio/
     │   ├── test_contact.py             # /api/v1/contact validation, honeypot, SMTP fallback tests
     │   ├── test_chat.py                # /api/v1/chat JSON, SSE, 503, session history tests
     │   ├── test_rag.py                 # Chunker, SHA-256 skip, LangGraph grounded/refusal, prompt tests
+    │   ├── test_diagram.py             # Architecture diagram intent, verified lookup & AI designer tests
     │   ├── test_rag_eval.py            # 8-prompt real KB evaluation + private audit log tests
     │   └── test_security_and_db.py     # Sanitizer, URL normalizer, seed idempotency, 429 rate limits
     └── app/
@@ -292,6 +299,7 @@ PortFolio/
         │   └── email_service.py        # Async SMTP TLS notification service
         ├── rag/
         │   ├── chunking.py             # Heading-aware Markdown splitter
+        │   ├── diagram.py              # Verified project diagram resolver & AI diagram designer
         │   ├── ingestion.py            # SHA-256 idempotent KB loader CLI
         │   ├── retriever.py            # RetrievedChunk & prompt context formatter
         │   └── graph.py                # LangGraph StateGraph + plain-text guardrails
@@ -438,6 +446,10 @@ Whenever you gain a new skill, certification, internship, or project milestone:
 ### C. Updating Certifications, Skills, or Journey Milestones
 - **UI Data:** Edit `SKILL_CATEGORIES`, `JOURNEY_MILESTONES`, or `CERTIFICATIONS` in `frontend/src/data/portfolio.ts`.
 - **AI Assistant Data:** Mirror the update in `backend/app/knowledge_base/skills.md`, `education.md`, or `experience.md`, then re-run `python -m app.rag.ingestion`.
+
+### D. Architecture Diagrams in `Vidyanshu AI` Chat
+- **Verified Project Diagrams:** Asking *"Explain his CloudImage architecture"* (or any of the 5 seeded projects) automatically attaches its verified architecture diagram inside the chat bubble.
+- **AI-Designed Diagrams:** If you add a new project only in `knowledge_base/*.md` or ask a custom architecture question (e.g., *"Design the architecture diagram of Vidyanshu's Portfolio RAG chatbot"*), `backend/app/rag/diagram.py` prompts Gemini to generate a grounded 3–6 node JSON diagram rendered visually by `ChatArchitectureDiagram.tsx`.
 
 ---
 

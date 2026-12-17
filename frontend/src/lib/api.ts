@@ -10,11 +10,25 @@ export interface HealthResponse {
   pgvector: boolean;
 }
 
+export interface ChatDiagramNode {
+  id: string;
+  label: string;
+  sublabel?: string;
+}
+
+export interface ChatArchitectureDiagram {
+  title: string;
+  summary?: string;
+  designed_by_ai?: boolean;
+  nodes: ChatDiagramNode[];
+}
+
 export interface SessionHistoryMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   sources?: ApiSourceCitation[] | null;
+  diagram?: ChatArchitectureDiagram | null;
   created_at: string;
 }
 
@@ -114,7 +128,11 @@ interface StreamChatParams {
   signal?: AbortSignal;
   onSession: (sessionId: string) => void;
   onToken: (token: string) => void;
-  onDone: (meta: { grounded: boolean; sources: ApiSourceCitation[] }) => void;
+  onDone: (meta: {
+    grounded: boolean;
+    sources: ApiSourceCitation[];
+    diagram?: ChatArchitectureDiagram | null;
+  }) => void;
 }
 
 export async function streamRecruiterChat({
@@ -163,6 +181,7 @@ export async function streamRecruiterChat({
     onDone({
       grounded: Boolean(json.grounded),
       sources: Array.isArray(json.sources) ? json.sources : [],
+      diagram: json.diagram ?? null,
     });
     return;
   }
@@ -192,6 +211,7 @@ export async function streamRecruiterChat({
           content?: string;
           grounded?: boolean;
           sources?: ApiSourceCitation[];
+          diagram?: ChatArchitectureDiagram | null;
           detail?: string;
         };
         try {
@@ -211,6 +231,7 @@ export async function streamRecruiterChat({
           onDone({
             grounded: Boolean(event.grounded),
             sources: Array.isArray(event.sources) ? event.sources : [],
+            diagram: event.diagram ?? null,
           });
         }
       }

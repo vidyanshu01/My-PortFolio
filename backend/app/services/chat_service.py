@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings, get_settings
 from app.database.models import ChatMessage, utc_now
 from app.database.repositories import ChatRepository
+from app.rag.diagram import resolve_architecture_diagram
 from app.rag.graph import build_rag_graph, stream_rag_tokens
 from app.rag.retriever import RetrievedChunk
 from app.schemas.chat import ChatResponse, SourceCitation
@@ -121,12 +122,21 @@ class ChatService:
         citations = deduplicate_citations(result.get("retrieved_chunks", []))
         grounded = bool(result.get("grounded", False))
         answer = result["answer"]
+        diagram = await resolve_architecture_diagram(
+            question=question,
+            answer=answer,
+            grounded=grounded,
+            chunks=result.get("retrieved_chunks", []),
+            llm_service=self.llm,
+        )
+        diagram_dict = diagram.model_dump() if diagram else None
 
         await self.chat_repo.add_message(
             session_id=chat_session.id,
             role="assistant",
             content=answer,
             sources=[c.model_dump() for c in citations] if citations else None,
+            diagram=diagram_dict,
         )
         write_rag_audit_log(
             session_id=chat_session.id,
@@ -141,6 +151,7 @@ class ChatService:
             answer=answer,
             grounded=grounded,
             sources=[],
+            diagram=diagram,
         )
 
     async def stream_question_sse(
@@ -182,11 +193,21 @@ class ChatService:
             return
 
         full_answer = "".join(full_parts).strip()
+        diagram = await resolve_architecture_diagram(
+            question=question,
+            answer=full_answer,
+            grounded=grounded,
+            chunks=chunks,
+            llm_service=self.llm,
+        )
+        diagram_dict = diagram.model_dump() if diagram else None
+
         await self.chat_repo.add_message(
             session_id=chat_session.id,
             role="assistant",
             content=full_answer,
             sources=[c.model_dump() for c in citations] if citations else None,
+            diagram=diagram_dict,
         )
         write_rag_audit_log(
             session_id=chat_session.id,
@@ -202,6 +223,7 @@ class ChatService:
                     "type": "done",
                     "session_id": str(chat_session.id),
                     "grounded": grounded,
+                    "diagram": diagram_dict,
                 }
             )
             + "\n\n"
