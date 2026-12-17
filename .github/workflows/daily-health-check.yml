@@ -1,0 +1,65 @@
+name: Daily Portfolio Keep-Active & Health Check
+
+on:
+  schedule:
+    # Runs daily at 12:00 PM IST (06:30 UTC)
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Render Backend Health & Wake DB
+        run: |
+          python3 - <<'EOF'
+          import json
+          import time
+          import urllib.request
+          import urllib.error
+
+          health_url = "https://my-portfolio-rr20.onrender.com/api/v1/health"
+          projects_url = "https://my-portfolio-rr20.onrender.com/api/v1/projects"
+
+          # Retry up to 3 times to allow Render free-tier cold start (~30-60s)
+          last_err = None
+          for attempt in range(1, 4):
+              try:
+                  with urllib.request.urlopen(health_url, timeout=75) as resp:
+                      body = json.loads(resp.read().decode("utf-8"))
+                      print(f"Health attempt {attempt}: {resp.status} {body}")
+                      assert resp.status == 200
+                      assert body.get("status") == "ok"
+                      assert body.get("database") == "connected"
+                      assert body.get("pgvector") is True
+                      break
+              except Exception as exc:
+                  last_err = exc
+                  print(f"Attempt {attempt} failed: {exc}")
+                  if attempt < 3:
+                      time.sleep(15)
+          else:
+              raise SystemExit(f"Backend health check failed: {last_err}")
+
+          with urllib.request.urlopen(projects_url, timeout=30) as resp:
+              projects = json.loads(resp.read().decode("utf-8"))
+              print(f"Projects endpoint: {resp.status}, count={len(projects)}")
+              assert resp.status == 200
+              assert len(projects) >= 5
+          EOF
+
+      - name: Check Vercel Frontend Routes
+        run: |
+          python3 - <<'EOF'
+          import urllib.request
+
+          urls = [
+              "https://frontend-two-wine-99.vercel.app/",
+              "https://frontend-two-wine-99.vercel.app/projects/agentx",
+              "https://frontend-two-wine-99.vercel.app/resume",
+          ]
+          for url in urls:
+              with urllib.request.urlopen(url, timeout=30) as resp:
+                  print(f"Frontend {url}: {resp.status}")
+                  assert resp.status == 200
+          EOF

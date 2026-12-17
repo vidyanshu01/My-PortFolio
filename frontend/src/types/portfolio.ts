@@ -2,6 +2,7 @@ export interface ArchitectureNode {
   id: string;
   label: string;
   sublabel?: string;
+  detail?: string;
 }
 
 export interface ProjectScreenshot {
@@ -10,20 +11,31 @@ export interface ProjectScreenshot {
   imagePath?: string;
 }
 
+export interface ProjectChallenge {
+  challenge: string;
+  solution: string;
+}
+
 export interface ProjectItem {
   slug: string;
   title: string;
   shortTag: string;
   category: string;
   status: "Completed" | "Live" | "In Development";
+  isFlagship?: boolean;
   summary: string;
   problemStatement: string;
   solution: string;
   technologies: string[];
   architectureNodes: ArchitectureNode[];
   architectureSummary: string;
+  workflowSteps: string[];
+  backendImplementation: string;
+  databaseDesign: string;
+  apiDetails: string[];
   features: string[];
   contributions: string[];
+  challengesAndSolutions: ProjectChallenge[];
   githubUrl: string | null;
   githubPlaceholderNote?: string;
   liveUrl: string | null;

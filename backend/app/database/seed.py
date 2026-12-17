@@ -71,7 +71,7 @@ SEED_PROJECTS: list[dict] = [
         "title": "ReviewIQ",
         "short_tag": "NLP Review Intelligence",
         "category": "Data Science / NLP / Review Intelligence",
-        "status": "Completed",
+        "status": "Live",
         "summary": (
             "An AI-powered review intelligence platform that analyzes 22,637 customer reviews "
             "to extract sentiment, identify product aspect patterns, score review quality, and "
@@ -112,8 +112,8 @@ SEED_PROJECTS: list[dict] = [
             "Engineered heuristic review quality scoring, aspect extraction, and duplicate review detection.",
             "Built the interactive Streamlit dashboard with Plotly charts for business exploration.",
         ],
-        "github_url": None,
-        "live_url": None,
+        "github_url": "https://github.com/vidyanshu01/ReviewIQ",
+        "live_url": "https://reviewiq-eyb6happbrhw4eoyzzngdtq.streamlit.app/",
         "api_url": None,
         "screenshots": [
             {
@@ -184,7 +184,7 @@ SEED_PROJECTS: list[dict] = [
             "Integrated Backblaze B2 object storage via Boto3 and built Pillow validation/transformation pipelines.",
             "Containerized backend services with Docker Compose, configured GitHub Actions CI, and deployed to Render & Vercel.",
         ],
-        "github_url": None,
+        "github_url": "https://github.com/vidyanshu01/cloud-image-processor",
         "live_url": "https://cloud-image-processor-nine.vercel.app/login",
         "api_url": "https://cloudimage-api-latest.onrender.com",
         "screenshots": [
@@ -243,7 +243,7 @@ SEED_PROJECTS: list[dict] = [
             "Integrated MLflow to track parameters, classification metrics, and model artifacts.",
             "Exposed inference through a Flask backend and packaged the application using Docker and GitHub Actions.",
         ],
-        "github_url": None,
+        "github_url": "https://github.com/vidyanshu01/networksecurity",
         "live_url": None,
         "api_url": None,
         "screenshots": [
@@ -301,7 +301,7 @@ SEED_PROJECTS: list[dict] = [
             "Trained and benchmarked Scikit-learn baselines against XGBoost classifiers.",
             "Evaluated classification performance with risk-focused metrics to support decision thresholds.",
         ],
-        "github_url": None,
+        "github_url": "https://github.com/vidyanshu01/Credit-Risk",
         "live_url": None,
         "api_url": None,
         "screenshots": [
@@ -320,14 +320,23 @@ SEED_PROJECTS: list[dict] = [
 
 
 async def seed_projects(session: AsyncSession) -> int:
-    """Insert missing projects idempotently; returns count of newly inserted rows."""
-    inserted = 0
+    """Insert missing projects and sync verified repo/live URLs idempotently."""
+    changed = 0
     for item in SEED_PROJECTS:
         stmt = select(Project).where(Project.slug == item["slug"])
         existing = (await session.execute(stmt)).scalar_one_or_none()
         if existing is None:
             session.add(Project(**item))
-            inserted += 1
-    if inserted:
+            changed += 1
+        elif (
+            getattr(existing, "github_url", None) != item["github_url"]
+            or getattr(existing, "live_url", None) != item["live_url"]
+            or getattr(existing, "status", None) != item["status"]
+        ):
+            existing.github_url = item["github_url"]
+            existing.live_url = item["live_url"]
+            existing.status = item["status"]
+            changed += 1
+    if changed:
         await session.commit()
-    return inserted
+    return changed

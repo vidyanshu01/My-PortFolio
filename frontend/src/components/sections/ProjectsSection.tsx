@@ -36,7 +36,7 @@ export function ProjectsSection() {
           <SectionHeading
             eyebrow="Projects"
             title="Selected engineering work"
-            description="Click any project to inspect its problem statement, system architecture diagram, technical contributions, and demos."
+            description="Click any project to inspect its problem statement, interactive architecture diagram, backend/database design, and live deployments."
           />
 
           <div className="mb-10 flex flex-wrap gap-2">
@@ -62,7 +62,11 @@ export function ProjectsSection() {
 
         <div className="grid gap-6 md:grid-cols-2">
           {filteredProjects.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
+            <ProjectCard
+              key={project.slug}
+              project={project}
+              featuredSpan={Boolean(project.isFlagship && activeFilter === "all")}
+            />
           ))}
         </div>
       </div>

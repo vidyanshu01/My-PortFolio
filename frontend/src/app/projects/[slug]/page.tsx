@@ -1,16 +1,20 @@
 import {
   ArrowLeft,
   CheckCircle2,
+  Database,
   ExternalLink,
-  GitBranch,
   Image as ImageIcon,
   Server,
+  ShieldAlert,
+  Star,
+  Workflow,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AskProjectButton } from "@/components/projects/AskProjectButton";
 import { ProjectArchitectureDiagram } from "@/components/projects/ProjectArchitectureDiagram";
+import { GitHubIcon } from "@/components/ui/SocialIcons";
 import { PROJECTS } from "@/data/portfolio";
 
 interface ProjectPageProps {
@@ -30,7 +34,7 @@ export async function generateMetadata({
     return { title: "Project Not Found | Vidyanshu Kushawaha" };
   }
   return {
-    title: `${project.title} — ${project.category} | Vidyanshu Kushawaha`,
+    title: `${project.title} — ${project.category}`,
     description: project.summary,
   };
 }
@@ -53,9 +57,15 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         <span>Back to Projects</span>
       </Link>
 
-      {/* 1. Project Overview & Header */}
+      {/* 1. Project Introduction & Links */}
       <header className="mt-8 border-b border-slate-200 pb-8 dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-3">
+          {project.isFlagship ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/15 px-2.5 py-0.5 text-xs font-semibold text-sky-700 dark:text-sky-300">
+              <Star className="h-3 w-3 fill-current" />
+              Flagship Project
+            </span>
+          ) : null}
           <span className="font-mono text-xs font-medium text-sky-700 uppercase dark:text-sky-400">
             {project.category}
           </span>
@@ -72,7 +82,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           {project.summary}
         </p>
 
-        {/* 8 & 9. GitHub & Live Demo Links */}
+        {/* 11 & 12. GitHub Repository & Live Demonstration Links */}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {project.liveUrl ? (
             <Link
@@ -81,7 +91,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-sky-500 dark:bg-sky-500 dark:text-slate-950"
             >
-              <span>Live Application</span>
+              <span>Live Demo</span>
               <ExternalLink className="h-4 w-4" />
             </Link>
           ) : null}
@@ -106,16 +116,17 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              <GitBranch className="h-4 w-4" />
+              <GitHubIcon className="h-4 w-4" />
               <span>GitHub Repository</span>
+              <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           ) : (
             <span
               title={project.githubPlaceholderNote}
               className="inline-flex items-center gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400"
             >
-              <GitBranch className="h-4 w-4" />
-              <span>GitHub Repo (Placeholder — Add Verified URL)</span>
+              <GitHubIcon className="h-4 w-4" />
+              <span>{project.githubPlaceholderNote || "Repository Private / In Progress"}</span>
             </span>
           )}
 
@@ -124,11 +135,11 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       </header>
 
       <div className="mt-10 space-y-12">
-        {/* 2 & 3. Problem Statement & Solution */}
+        {/* 2. Problem Being Solved & Solution */}
         <section className="grid gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1424]">
             <h2 className="font-mono text-xs font-semibold tracking-wider text-rose-600 uppercase dark:text-rose-400">
-              Problem Statement
+              Problem Being Solved
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {project.problemStatement}
@@ -137,7 +148,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1424]">
             <h2 className="font-mono text-xs font-semibold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
-              Solution Approach
+              Engineering Solution
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {project.solution}
@@ -145,10 +156,21 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           </div>
         </section>
 
-        {/* 4. Technologies Used */}
+        {/* 3. System Architecture (Interactive) */}
+        <section>
+          <h2 className="mb-4 text-lg font-semibold text-slate-950 dark:text-slate-100">
+            System Architecture
+          </h2>
+          <ProjectArchitectureDiagram
+            nodes={project.architectureNodes}
+            summary={project.architectureSummary}
+          />
+        </section>
+
+        {/* 4. Technology Stack */}
         <section>
           <h2 className="text-lg font-semibold text-slate-950 dark:text-slate-100">
-            Technologies Used
+            Technology Stack
           </h2>
           <div className="mt-4 flex flex-wrap gap-2">
             {project.technologies.map((tech) => (
@@ -162,18 +184,71 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           </div>
         </section>
 
-        {/* 5. Architecture Diagram */}
-        <section>
-          <h2 className="mb-4 text-lg font-semibold text-slate-950 dark:text-slate-100">
-            System Architecture
-          </h2>
-          <ProjectArchitectureDiagram
-            nodes={project.architectureNodes}
-            summary={project.architectureSummary}
-          />
+        {/* 5. Execution Workflow */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1424]">
+          <div className="flex items-center gap-2">
+            <Workflow className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <h2 className="text-base font-semibold text-slate-950 dark:text-slate-100">
+              End-to-End Workflow
+            </h2>
+          </div>
+          <ol className="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+            {project.workflowSteps.map((step, index) => (
+              <li key={step} className="flex items-start gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-sky-500/30 bg-sky-500/10 font-mono text-xs font-semibold text-sky-700 dark:text-sky-300">
+                  {index + 1}
+                </span>
+                <span className="pt-0.5">{step}</span>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        {/* 6 & 7. Key Features & My Technical Contributions */}
+        {/* 6 & 7. Backend Implementation & Database Design */}
+        <section className="grid gap-6 md:grid-cols-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1424]">
+            <div className="flex items-center gap-2">
+              <Server className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+              <h2 className="text-base font-semibold text-slate-950 dark:text-slate-100">
+                Backend Implementation
+              </h2>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              {project.backendImplementation}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1424]">
+            <div className="flex items-center gap-2">
+              <Database className="h-4 w-4 text-indigo-500" />
+              <h2 className="text-base font-semibold text-slate-950 dark:text-slate-100">
+                Database &amp; Data Design
+              </h2>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              {project.databaseDesign}
+            </p>
+          </div>
+        </section>
+
+        {/* 8. API & Interface Details */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1424]">
+          <h2 className="text-base font-semibold text-slate-950 dark:text-slate-100">
+            API &amp; Runtime Details
+          </h2>
+          <ul className="mt-3 space-y-2 font-mono text-xs text-slate-700 sm:text-sm dark:text-slate-300">
+            {project.apiDetails.map((item) => (
+              <li
+                key={item}
+                className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-900/70"
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Key Features & My Technical Contributions */}
         <section className="grid gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1424]">
             <h2 className="text-base font-semibold text-slate-950 dark:text-slate-100">
@@ -204,7 +279,38 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           </div>
         </section>
 
-        {/* 10. Screenshots */}
+        {/* 10. Challenges and Solutions */}
+        <section>
+          <div className="mb-4 flex items-center gap-2">
+            <ShieldAlert className="h-4 w-4 text-amber-500" />
+            <h2 className="text-lg font-semibold text-slate-950 dark:text-slate-100">
+              Engineering Challenges &amp; Solutions
+            </h2>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            {project.challengesAndSolutions.map((item) => (
+              <div
+                key={item.challenge}
+                className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0d1424]"
+              >
+                <p className="font-mono text-[11px] font-semibold text-amber-600 uppercase dark:text-amber-400">
+                  Challenge
+                </p>
+                <p className="mt-1.5 text-sm text-slate-800 dark:text-slate-200">
+                  {item.challenge}
+                </p>
+                <p className="mt-4 font-mono text-[11px] font-semibold text-emerald-600 uppercase dark:text-emerald-400">
+                  Solution
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  {item.solution}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 9. Screenshots */}
         <section>
           <h2 className="mb-4 text-lg font-semibold text-slate-950 dark:text-slate-100">
             Project Screenshots
@@ -221,7 +327,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                     {shot.title}
                   </p>
                   <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-500">
-                    Add verified PNG under frontend/public/projects/
+                    Drop verified PNG under frontend/public/projects/
                   </p>
                 </div>
                 <div className="p-4">

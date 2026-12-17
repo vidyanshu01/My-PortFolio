@@ -8,7 +8,7 @@ const portfolioDataSrc = readFileSync(
   "utf8"
 );
 
-test("portfolio data includes all 5 required projects and verified details", () => {
+test("portfolio data includes all 5 required projects and flagship AgentX", () => {
   const requiredSlugs = [
     "agentx",
     "reviewiq",
@@ -23,21 +23,30 @@ test("portfolio data includes all 5 required projects and verified details", () 
     );
   }
 
+  assert.ok(portfolioDataSrc.includes("isFlagship: true"));
   assert.ok(portfolioDataSrc.includes("Vidyanshu Kushawaha"));
   assert.ok(portfolioDataSrc.includes("7.43 / 10"));
   assert.ok(portfolioDataSrc.includes("22,637"));
   assert.ok(portfolioDataSrc.includes("81.89%"));
-  assert.ok(
-    portfolioDataSrc.includes("https://cloud-image-processor-nine.vercel.app/login")
-  );
-  assert.ok(
-    portfolioDataSrc.includes("https://cloudimage-api-latest.onrender.com")
-  );
 });
 
-test("portfolio data uses no fabricated GitHub repository URLs", () => {
-  const repoMatches = portfolioDataSrc.match(/githubUrl:\s*"[^"]+"/g);
-  assert.equal(repoMatches, null, "Expected githubUrl to remain null placeholder until verified");
+test("portfolio data includes verified GitHub and live deployment URLs", () => {
+  const verifiedUrls = [
+    "https://github.com/vidyanshu01/ReviewIQ",
+    "https://github.com/vidyanshu01/cloud-image-processor",
+    "https://github.com/vidyanshu01/networksecurity",
+    "https://github.com/vidyanshu01/Credit-Risk",
+    "https://reviewiq-eyb6happbrhw4eoyzzngdtq.streamlit.app/",
+    "https://cloud-image-processor-nine.vercel.app/login",
+    "https://cloudimage-api-latest.onrender.com",
+  ];
+
+  for (const url of verifiedUrls) {
+    assert.ok(
+      portfolioDataSrc.includes(url),
+      `Missing verified URL: ${url}`
+    );
+  }
 });
 
 test("skills data matches all 4 required categories", () => {
@@ -45,7 +54,7 @@ test("skills data matches all 4 required categories", () => {
     'title: "Programming"',
     'title: "AI & Machine Learning"',
     'title: "Backend Development"',
-    'title: "AI Infrastructure & Tools"',
+    'title: "Infrastructure & Tools"',
   ]) {
     assert.ok(portfolioDataSrc.includes(cat), `Missing skill category: ${cat}`);
   }

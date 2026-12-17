@@ -79,9 +79,20 @@ async def test_seed_projects_inserts_all_five_when_missing() -> None:
     session.commit.assert_awaited_once()
 
     session.commit.reset_mock()
-    existing_result = MagicMock()
-    existing_result.scalar_one_or_none.return_value = MagicMock()
-    session.execute.return_value = existing_result
+    existing_rows = [
+        MagicMock(
+            github_url=item["github_url"],
+            live_url=item["live_url"],
+            status=item["status"],
+        )
+        for item in SEED_PROJECTS
+    ]
+    results = []
+    for row in existing_rows:
+        res = MagicMock()
+        res.scalar_one_or_none.return_value = row
+        results.append(res)
+    session.execute.side_effect = results
 
     inserted_again = await seed_projects(session)
     assert inserted_again == 0
