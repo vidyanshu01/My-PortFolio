@@ -29,7 +29,7 @@ UNAVAILABLE_ANSWER = (
     "That information is not available in Vidyanshu Kushawaha's verified portfolio "
     "knowledge base. You can ask about his B.Tech Data Science education, technical skills, "
     "AgentX, ReviewIQ, CloudImage, Phishing Detection System, Credit Risk & Loan Decisioning, "
-    "or contact him directly at vidy0nshu@gmail.com."
+    "or contact him directly at vidy0nshu@gmail.com or +91 89482 79632 (Call or WhatsApp)."
 )
 
 

@@ -5,6 +5,7 @@
 - **Location:** Prayagraj, Uttar Pradesh, India
 - **Professional Identity:** Aspiring AI Engineer | Agentic AI Developer | Machine Learning Enthusiast | Python Backend Developer
 - **Email:** vidy0nshu@gmail.com
+- **Phone / WhatsApp:** +91 89482 79632 (+918948279632)
 - **GitHub:** https://github.com/vidyanshu01
 - **LinkedIn:** https://www.linkedin.com/in/vidyanshu-kushawaha-551a6a2a7
 

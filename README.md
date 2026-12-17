@@ -22,7 +22,7 @@ A full-stack, production-structured personal portfolio built with **Next.js (Typ
 6. [REST API Reference](#6-rest-api-reference)
 7. [Testing & Verification Commands](#7-testing--verification-commands)
 8. [Docker Rebuild & Cloud Redeployment Guide](#8-docker-rebuild--cloud-redeployment-guide)
-9. [Private Monitoring (RAG Logs & Contact Inquiries)](#9-private-monitoring-rag-logs--contact-inquiries)
+9. [Private Monitoring & Daily Health Automation](#9-private-monitoring--daily-health-automation)
 10. [Free-Tier Notes & Troubleshooting](#10-free-tier-notes--troubleshooting)
 
 ---
@@ -180,7 +180,8 @@ Recruiter Question ──> Embed Query (RETRIEVAL_QUERY) ──> Top-K pgvector 
 PortFolio/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                      # GitHub Actions CI (pytest, Alembic DDL, npm test, tsc, eslint, build)
+│       ├── ci.yml                      # GitHub Actions CI (pytest, Alembic DDL, npm test, tsc, eslint, build)
+│       └── daily-health-check.yml      # Daily 12:00 PM IST Render + Vercel keep-active & health check cron
 ├── .gitignore                          # Excludes .venv, node_modules, .env, .env.local, logs/
 ├── docker-compose.yml                  # Local PostgreSQL 16 + pgvector container (host port 5436)
 ├── render.yaml                         # Render Blueprint for Docker FastAPI deployment
@@ -197,9 +198,12 @@ PortFolio/
 │   └── src/
 │       ├── app/
 │       │   ├── globals.css             # Dark/light CSS variables, grid background, print rules
-│       │   ├── layout.tsx              # Root layout, fonts, ThemeProvider, ChatProvider, Navbar, Footer
-│       │   ├── page.tsx                # Main landing page composing all 7 portfolio sections
-│       │   ├── projects/[slug]/page.tsx# Dedicated project deep-dive page (10 required sections)
+│       │   ├── icon.tsx                # Dynamic 32x32 VK monogram favicon
+│       │   ├── layout.tsx              # Root layout, fonts, Open Graph/JSON-LD SEO, ThemeProvider, ChatProvider
+│       │   ├── page.tsx                # Main landing page composing all portfolio sections
+│       │   ├── robots.ts               # Dynamic /robots.txt generator
+│       │   ├── sitemap.ts              # Dynamic /sitemap.xml generator
+│       │   ├── projects/[slug]/page.tsx# Dedicated 12-section project deep-dive page
 │       │   └── resume/page.tsx         # Printable ATS-friendly resume view
 │       ├── components/
 │       │   ├── chat/
@@ -211,23 +215,24 @@ PortFolio/
 │       │   │   └── Footer.tsx          # Identity summary and social links
 │       │   ├── projects/
 │       │   │   ├── AskProjectButton.tsx# Opens Vidyanshu AI pre-filled with project question
-│       │   │   ├── ProjectArchitectureDiagram.tsx # Responsive node-flow diagram renderer
-│       │   │   └── ProjectCard.tsx     # Summary card linking to /projects/[slug]
+│       │   │   ├── ProjectArchitectureDiagram.tsx # Interactive clickable node-flow diagram inspector
+│       │   │   └── ProjectCard.tsx     # Summary card (with flagship spotlight) linking to /projects/[slug]
 │       │   ├── providers/
 │       │   │   └── ThemeProvider.tsx   # next-themes provider (dark default)
 │       │   ├── resume/
 │       │   │   └── PrintResumeButton.tsx # Triggers window.print() PDF export
 │       │   ├── sections/
-│       │   │   ├── HeroSection.tsx     # Name, intro, CTAs, system profile card
+│       │   │   ├── AiArchitectureVisual.tsx # Interactive AI engineering node graph visualization
+│       │   │   ├── HeroSection.tsx     # Name, intro, CTAs, interactive AI topology visual
 │       │   │   ├── AboutSection.tsx    # Background narrative & focus pillars
 │       │   │   ├── SkillsSection.tsx   # 4 categorized skill groups
-│       │   │   ├── ProjectsSection.tsx # Filterable 5-project showcase
+│       │   │   ├── ProjectsSection.tsx # Filterable 5-project showcase (AgentX flagship)
 │       │   │   ├── EducationSection.tsx# B.Tech CSE (Data Science), KCCITM, AKTU, CGPA
 │       │   │   ├── JourneySection.tsx  # Engineering milestones + 5 linked certifications
-│       │   │   └── ContactSection.tsx  # Direct channels + validated contact form
+│       │   │   └── ContactSection.tsx  # Email, unified Phone & WhatsApp card, LinkedIn, GitHub & form
 │       │   └── ui/
 │       │       ├── SectionHeading.tsx  # Pill badge + heading + description
-│       │       └── SocialIcons.tsx     # Custom VkLogoIcon, AiSparkIcon, GitHubIcon, LinkedInIcon
+│       │       └── SocialIcons.tsx     # VkLogoIcon, AiSparkIcon, WhatsAppIcon, GitHubIcon, LinkedInIcon
 │       ├── data/
 │       │   └── portfolio.ts            # Verified personal info, skills, projects, milestones, certs
 │       ├── lib/
@@ -271,10 +276,10 @@ PortFolio/
         │   ├── config.py               # Pydantic BaseSettings
         │   └── security.py             # SlowAPI limiter, HTML sanitization, honeypot detection
         ├── database/
-        │   ├── connection.py           # Async engine, pooling, get_db_session()
+        │   ├── connection.py           # Async engine, Neon/Supabase SSL & PgBouncer handling, pooling
         │   ├── models.py               # 6 SQLAlchemy ORM models + Vector(768) HNSW index
         │   ├── repositories.py         # Project, Contact, Chat & Knowledge repositories
-        │   └── seed.py                 # Idempotent seeding for all 5 portfolio projects
+        │   └── seed.py                 # Idempotent seeding & repo/live URL sync for 5 projects
         ├── schemas/
         │   ├── project.py              # ProjectOut schemas
         │   ├── contact.py              # ContactRequest / ContactResponse schemas
@@ -423,7 +428,7 @@ Whenever you gain a new skill, certification, internship, or project milestone:
    - **`screenshots`**: Put `.png` files inside `frontend/public/projects/` and set `imagePath: "/projects/your-shot.png"` (then render `<Image src={shot.imagePath} ... />` in `src/app/projects/[slug]/page.tsx` when ready).
 2. **Sync Backend Database Seed (`backend/app/database/seed.py`):**
    Add/update the matching entry in `SEED_PROJECTS` so `GET /api/v1/projects` stays in sync.
-   *(Note: `seed_projects()` inserts missing slugs; if you edit an existing project's text in `seed.py`, update that row in PostgreSQL or delete/re-seed it.)*
+   *(Note: `seed_projects()` inserts missing slugs and automatically syncs `github_url`, `live_url`, and `status` changes on existing rows during startup.)*
 3. **Sync RAG Knowledge Base (`backend/app/knowledge_base/projects.md`):**
    Add the new project description, tech stack, and verified URLs so **Vidyanshu AI** can answer recruiter questions about it.
 4. **Update `frontend/tests/portfolio.test.mjs`** if you add a new project slug or GitHub URL check, then re-run tests before pushing.
@@ -539,8 +544,10 @@ flowchart LR
 
 ---
 
-## 9. Private Monitoring (RAG Logs & Contact Inquiries)
+## 9. Private Monitoring & Daily Health Automation
 
+- **Automated Daily Keep-Active & Health Check (`.github/workflows/daily-health-check.yml`):**
+  Runs every day at **12:00 PM IST (`30 6 * * *` UTC)** (and manually via **Actions -> Run workflow**) to wake Render, check `/api/v1/health` (`database: connected`, `pgvector: true`), `/api/v1/projects`, and Vercel routes (`/`, `/projects/agentx`, `/resume`).
 - **View Private RAG Retrieval Audit Logs (Local):**
   ```powershell
   Get-Content backend\logs\rag_retrieval.jsonl -Tail 20
