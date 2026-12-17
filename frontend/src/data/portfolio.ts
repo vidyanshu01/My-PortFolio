@@ -10,6 +10,9 @@ export const PERSONAL_INFO = {
   roleHeadline: "AI Engineer | Agentic AI | Machine Learning | Python Backend",
   location: "Prayagraj, Uttar Pradesh, India",
   email: "vidy0nshu@gmail.com",
+  phone: "+918948279632",
+  phoneDisplay: "+91 89482 79632",
+  whatsappUrl: "https://wa.me/918948279632",
   githubProfile: "https://github.com/vidyanshu01",
   linkedinProfile: "https://www.linkedin.com/in/vidyanshu-kushawaha-551a6a2a7",
   heroIntro:

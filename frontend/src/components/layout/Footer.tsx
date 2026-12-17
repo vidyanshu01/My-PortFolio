@@ -1,6 +1,10 @@
-import { Mail } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import Link from "next/link";
-import { GitHubIcon, LinkedInIcon } from "@/components/ui/SocialIcons";
+import {
+  GitHubIcon,
+  LinkedInIcon,
+  WhatsAppIcon,
+} from "@/components/ui/SocialIcons";
 import { PERSONAL_INFO } from "@/data/portfolio";
 
 export function Footer() {
@@ -44,6 +48,24 @@ export function Footer() {
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-950 dark:border-slate-800 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-100"
           >
             <Mail className="h-4 w-4" />
+          </a>
+          <a
+            href={`tel:${PERSONAL_INFO.phone}`}
+            aria-label="Call phone number"
+            title={`Call ${PERSONAL_INFO.phoneDisplay}`}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-950 dark:border-slate-800 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-100"
+          >
+            <Phone className="h-4 w-4" />
+          </a>
+          <a
+            href={PERSONAL_INFO.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat on WhatsApp"
+            title={`WhatsApp ${PERSONAL_INFO.phoneDisplay}`}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:border-emerald-500/40 hover:text-emerald-600 dark:border-slate-800 dark:text-slate-400 dark:hover:border-emerald-500/40 dark:hover:text-emerald-400"
+          >
+            <WhatsAppIcon className="h-4 w-4" />
           </a>
         </div>
       </div>

@@ -64,6 +64,7 @@ const PERSON_JSON_LD = {
   name: PERSONAL_INFO.name,
   url: SITE_URL,
   email: `mailto:${PERSONAL_INFO.email}`,
+  telephone: PERSONAL_INFO.phone,
   jobTitle: "AI Engineer & Python Backend Developer",
   address: {
     "@type": "PostalAddress",

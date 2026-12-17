@@ -25,6 +25,8 @@ test("portfolio data includes all 5 required projects and flagship AgentX", () =
 
   assert.ok(portfolioDataSrc.includes("isFlagship: true"));
   assert.ok(portfolioDataSrc.includes("Vidyanshu Kushawaha"));
+  assert.ok(portfolioDataSrc.includes('phone: "+918948279632"'));
+  assert.ok(portfolioDataSrc.includes('whatsappUrl: "https://wa.me/918948279632"'));
   assert.ok(portfolioDataSrc.includes("7.43 / 10"));
   assert.ok(portfolioDataSrc.includes("22,637"));
   assert.ok(portfolioDataSrc.includes("81.89%"));

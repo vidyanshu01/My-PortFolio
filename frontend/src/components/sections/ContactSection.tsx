@@ -1,10 +1,14 @@
 "use client";
 
-import { CheckCircle2, Mail, MapPin, Send } from "lucide-react";
+import { CheckCircle2, Mail, MapPin, Phone, Send } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { GitHubIcon, LinkedInIcon } from "@/components/ui/SocialIcons";
+import {
+  GitHubIcon,
+  LinkedInIcon,
+  WhatsAppIcon,
+} from "@/components/ui/SocialIcons";
 import { PERSONAL_INFO } from "@/data/portfolio";
 import { submitContactForm } from "@/lib/api";
 
@@ -45,8 +49,8 @@ export function ContactSection() {
       setStatus("error");
       setFeedback(
         err instanceof Error
-          ? `${err.message} (You can also email ${PERSONAL_INFO.email} directly.)`
-          : `Could not reach backend API. Please email ${PERSONAL_INFO.email} directly.`
+          ? `${err.message} (You can also email ${PERSONAL_INFO.email} or call/WhatsApp ${PERSONAL_INFO.phoneDisplay} directly.)`
+          : `Could not reach backend API. Please email ${PERSONAL_INFO.email} or call/WhatsApp ${PERSONAL_INFO.phoneDisplay} directly.`
       );
     }
   }
@@ -83,6 +87,41 @@ export function ContactSection() {
                     </p>
                   </div>
                 </a>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Phone className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
+                    <div className="min-w-0">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Phone &amp; WhatsApp
+                      </p>
+                      <p className="font-medium text-slate-900 dark:text-slate-100">
+                        {PERSONAL_INFO.phoneDisplay}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={`tel:${PERSONAL_INFO.phone}`}
+                      aria-label="Call Vidyanshu"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-500/20 dark:text-sky-300"
+                    >
+                      <Phone className="h-3.5 w-3.5" />
+                      <span>Call</span>
+                    </a>
+                    <a
+                      href={PERSONAL_INFO.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Chat with Vidyanshu on WhatsApp"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
+                    >
+                      <WhatsAppIcon className="h-3.5 w-3.5" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
+                </div>
 
                 <Link
                   href={PERSONAL_INFO.linkedinProfile}

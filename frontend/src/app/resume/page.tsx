@@ -43,7 +43,7 @@ export default function ResumePage() {
             {PERSONAL_INFO.roleHeadline}
           </p>
           <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
-            {PERSONAL_INFO.location} · {PERSONAL_INFO.email} ·{" "}
+            {PERSONAL_INFO.location} · {PERSONAL_INFO.phoneDisplay} · {PERSONAL_INFO.email} ·{" "}
             linkedin.com/in/vidyanshu-kushawaha-551a6a2a7 · github.com/vidyanshu01
           </p>
         </header>
